@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,11 +15,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.model.Book;
 import com.example.demo.service.BookService;
+
 @RestController
 @RequestMapping("/api/books")
 public class BookController {
     @Autowired
     private BookService bookService;
+    @GetMapping("/books")
+    public List <Book> getsBooks() {
+        return Arrays.asList(new Book(2025, "hi", "A"));
+    }
 
     // 1. lấy ds
     @GetMapping
@@ -52,4 +58,5 @@ public class BookController {
         bookService.deleteBook(id);
         return "Book deleted successfully";
     }
+
 }
