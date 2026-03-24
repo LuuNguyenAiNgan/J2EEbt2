@@ -15,11 +15,51 @@
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
+
+        <!-- LEFT -->
         <a class="navbar-brand" th:href="@{/products}">Home</a>
-        <a class="navbar-brand" th:href="@{/products/add}">Thêm sản phẩm</a>
+
+        <a class="btn btn-primary ms-2" th:href="@{/products/add}">
+            + Thêm sản phẩm
+        </a>
+        <a th:href="@{/cart}" class="btn btn-warning ms-2">
+            Cart
+        </a>
+
+        <!-- RIGHT -->
+        <form th:action="@{/products}" method="get"
+              class="d-flex ms-auto gap-2">
+
+            <!-- SEARCH -->
+            <input type="text" name="keyword"
+                   class="form-control"
+                   placeholder="Tìm sản phẩm..."
+                   th:value="${keyword}">
+
+            <!-- CATEGORY -->
+            <select name="categoryId" class="form-control">
+                <option value="">Danh mục</option>
+                <option th:each="c : ${categories}"
+                        th:value="${c.id}"
+                        th:text="${c.name}"
+                        th:selected="${c.id == categoryId}">
+                </option>
+            </select>
+
+            <!-- SORT -->
+            <select name="sort" class="form-control">
+                <option value="">Sắp xếp</option>
+                <option value="asc">Giá ↑</option>
+                <option value="desc">Giá ↓</option>
+            </select>
+
+            <!-- SUBMIT -->
+            <button class="btn btn-light">OK</button>
+
+        </form>
+
     </div>
 </nav>
-
 <div class="container mt-4" layout:fragment="content">
     <!-- Nội dung trang con sẽ chèn vào đây -->
 </div>

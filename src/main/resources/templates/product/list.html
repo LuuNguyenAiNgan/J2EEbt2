@@ -7,18 +7,27 @@
 
     <h2>Danh sách sản phẩm</h2>
 
+    <!-- ADD -->
     <a th:href="@{/products/add}" class="btn btn-primary mb-3">
         Create New Product
     </a>
 
-    <table class="table table-striped">
+    <!-- NO DATA -->
+    <div th:if="${#lists.isEmpty(products)}" class="alert alert-warning">
+        Không tìm thấy sản phẩm!
+    </div>
+
+    <!-- TABLE -->
+    <table class="table table-striped"
+           th:if="${!#lists.isEmpty(products)}">
+
         <thead>
         <tr>
             <th>#</th>
             <th>Name</th>
             <th>Image</th>
             <th>Price</th>
-            <th>Category Name</th>
+            <th>Category</th>
             <th>Action</th>
         </tr>
         </thead>
@@ -31,8 +40,7 @@
             <td>
                 <img th:if="${product.image != null}"
                      th:src="@{'/images/' + ${product.image}}"
-                     width="120" height="150"
-                     alt="Product Image">
+                     width="120">
             </td>
 
             <td th:text="${product.price}"></td>
@@ -45,11 +53,34 @@
 
                 <a th:href="@{/products/delete/{id}(id=${product.id})}"
                    class="btn btn-danger btn-sm"
-                   onclick="return confirm('Bạn có chắc muốn xóa?')">Delete</a>
+                   onclick="return confirm('Xóa?')">Delete</a>
+
+                <a th:href="@{/cart/add/{id}(id=${product.id})}"
+                   class="btn btn-success btn-sm">
+                    Add to Cart
+                </a>
             </td>
         </tr>
         </tbody>
+
     </table>
+
+    <!-- PAGINATION -->
+    <div class="d-flex justify-content-between mt-3">
+
+        <a th:if="${currentPage > 0}"
+           th:href="@{/products(page=${currentPage - 1})}"
+           class="btn btn-secondary">
+            Previous
+        </a>
+
+        <a th:if="${currentPage < totalPages - 1}"
+           th:href="@{/products(page=${currentPage + 1})}"
+           class="btn btn-secondary">
+            Next
+        </a>
+
+    </div>
 
 </div>
 </html>

@@ -1,8 +1,9 @@
 package com.example.lab5.controller;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +18,7 @@ import com.example.lab5.model.Product;
 import com.example.lab5.service.CategoryService;
 import com.example.lab5.service.ProductService;
 
+
 @Controller
 @RequestMapping("/products")
 public class ProductController {
@@ -28,12 +30,37 @@ public class ProductController {
     private CategoryService categoryService;
 
     // Hiển thị danh sách sản phẩm
-    @GetMapping
-    public String listProducts(Model model) {
-        List<Product> productList = productService.getAllProducts();
-        model.addAttribute("products", productList);
-        return "product/list"; 
+ @GetMapping
+public String listProducts(@RequestParam(defaultValue = "0") int page,
+                           @RequestParam(required = false) String keyword,
+                           @RequestParam(required = false) Long categoryId,
+                           Model model) {
+
+    Pageable pageable = PageRequest.of(page, 5);
+    Page<Product> productPage;
+
+    if (categoryId != null) {
+        productPage = productService.filterByCategory(categoryId, pageable);
+        model.addAttribute("categoryId", categoryId);
+
+    } else if (keyword != null && !keyword.isEmpty()) {
+        productPage = productService.searchProducts(keyword, pageable);
+        model.addAttribute("keyword", keyword);
+
+    } else {
+        productPage = productService.getAllProducts(pageable);
     }
+
+    model.addAttribute("products", productPage.getContent());
+    model.addAttribute("currentPage", page);
+    model.addAttribute("totalPages", productPage.getTotalPages());
+    model.addAttribute("categories", categoryService.getAllCategories());
+
+    // 👇 quan trọng để hiển thị dropdown
+    model.addAttribute("categories", categoryService.getAllCategories());
+
+    return "product/list";
+}
 
     // Hiển thị form thêm
     @GetMapping("/add")
@@ -42,6 +69,16 @@ public class ProductController {
         model.addAttribute("categories", categoryService.getAllCategories());
         return "product/add";
     }
+    // @GetMapping("/search")
+    // public String searchProducts(@RequestParam("keyword") String keyword, Model model) {
+
+    //     List<Product> productList = productService.searchProducts(keyword);
+
+    //     model.addAttribute("products", productList);
+    //     model.addAttribute("keyword", keyword);
+
+    //     return "product/list";
+    // }
 
     // Lưu sản phẩm
  @PostMapping("/save")

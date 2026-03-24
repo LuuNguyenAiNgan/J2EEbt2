@@ -31,6 +31,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers("/products").hasAnyRole("USER", "ADMIN")
                 .requestMatchers("/products/**").hasRole("ADMIN")
+                .requestMatchers("/cart/**").hasAnyRole("USER", "ADMIN")
                 .anyRequest().authenticated()
         )
         .formLogin(withDefaults())

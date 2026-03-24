@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,7 +27,9 @@ public class ProductService {
     public List<Product> getAllProducts() {
         return productRepository.findAll();
     }
-
+    public Page<Product> getAllProducts(Pageable pageable) {
+        return productRepository.findAll(pageable);
+    }
     // Lấy theo ID
     public Product getProductById(Long id) {
         return productRepository.findById(id).orElse(null);
@@ -40,6 +44,15 @@ public class ProductService {
     public void deleteProduct(Long id) {
         productRepository.deleteById(id);
     }
+    public List<Product> searchProducts(String keyword) {
+        return productRepository.findByNameContaining(keyword);
+    }
+    public Page<Product> searchProducts(String keyword, Pageable pageable) {
+    return productRepository.findByNameContaining(keyword, pageable);
+}
+public Page<Product> filterByCategory(Long categoryId, Pageable pageable) {
+    return productRepository.findByCategory_Id(categoryId, pageable);
+}
 
     // Upload và cập nhật hình ảnh
     public void updateImage(Product product, MultipartFile imageFile) {
